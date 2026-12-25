@@ -2,7 +2,7 @@
 // with what was on the page before: only things that changed move, and a background
 // price refresh never replays the entrance.
 const EASE='cubic-bezier(.2,.8,.2,1)';
-const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||document.hidden;
+const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||document.hidden||document.documentElement.dataset.motion==='off';
 const all=(root,selector)=>[...root.querySelectorAll(selector)];
 let enterTimer;
 
