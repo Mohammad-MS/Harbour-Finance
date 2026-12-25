@@ -4,9 +4,24 @@
 ![Node.js](https://img.shields.io/badge/Node.js-22%2B-3c873a)
 ![License](https://img.shields.io/badge/license-MIT-24364b)
 
-Harbour is a privacy-first personal finance dashboard that brings monthly budgeting and asset tracking into one calm workspace. It tracks crypto, USD-listed ETFs, and 24k physical gold; compares planned spending with reviewed bank transactions; and estimates how much room remains to invest after bills and reserves.
+Harbour is a privacy-first personal finance dashboard that brings monthly budgeting and asset tracking into one calm workspace. It tracks **any cryptocurrency or digital token**, USD-listed ETFs, and 24k physical gold; compares planned spending with reviewed bank transactions; and estimates how much room remains to invest after bills and reserves.
 
-![Harbour dashboard showing the example portfolio, market chart, allocation, and budget](./preview.png)
+![Harbour overview in the Stone look, showing total portfolio, monthly spending and room to invest](./docs/screenshots/overview-stone.png)
+
+### Make it look like you
+
+Pick one of eight ready-made looks from the palette button or **Settings**, or change the colours, backdrop, glass, corners and animations and save the result as your own style.
+
+| Midnight | Paper |
+| --- | --- |
+| ![Harbour overview in the Midnight look](./docs/screenshots/overview-midnight.png) | ![Harbour overview in the light Paper look](./docs/screenshots/overview-paper.png) |
+
+<details>
+<summary>Monthly budget, with planned investments tracked separately from spending</summary>
+
+![Harbour monthly budget comparing planned and actual spending by category with an Investments row](./docs/screenshots/budget-stone.png)
+
+</details>
 
 ## Why I built it
 
@@ -16,10 +31,13 @@ The app is deliberately local-first. Holdings, budgets, and approved transaction
 
 ## Highlights
 
-- Unified portfolio for ADA, FLUX, RENDER, XRP, custom cryptocurrencies, USD-listed ETFs, and 24k gold by gram
+- **Every kind of digital asset:** Bitcoin, Ethereum, stablecoins, altcoins, and other tokens are priced live from any CoinGecko listing. Anything without a public feed, such as private tokens, presale allocations, or NFTs, can be tracked with a manual price. The four starter coins in a new workspace are examples, not a limit.
+- One portfolio for digital assets, USD-listed ETFs, and 24k physical gold by the gram
+- Eight ready-made looks plus custom saved styles, with text colours that adjust to stay readable, and asset logos
 - AED and USD display modes with an editable AED/USD planning rate
 - Live quote timestamps, stale-data labels, manual quote overrides, and partial-total handling when a feed fails
 - Monthly take-home income, category budgets, reserves, actual spending, and an investment-runway forecast
+- Planned monthly investing, tracked against recorded investment contributions and kept separate from spending
 - CSV column mapping plus local PDF and screenshot extraction with PDF.js and Tesseract.js
 - Import review, transaction correction, debit/credit classification, and duplicate detection
 - Local JSON backup and restore, CSV export, responsive layouts, and keyboard-accessible forms
@@ -67,7 +85,6 @@ Requirements: Node.js 22.13 or newer.
 ```bash
 npm install
 node scripts/prepare-ocr.mjs
-node scripts/prepare-fonts.mjs
 npm run dev
 ```
 
@@ -79,6 +96,14 @@ For a production build:
 npm run build
 npm start
 ```
+
+## Appearance and Windows startup
+
+Choose or create a look in Settings, or through the palette button in the header. Looks and saved styles are kept in the current browser and included in backups. The bundled fonts are covered by `src/fonts/OFL.txt`. The starter cryptocurrencies use locally bundled logos, and gold uses a gold-bar pictogram. Other assets keep letter placeholders.
+
+On Windows, `scripts/start-at-login.ps1` runs the production server quietly and reuses an existing Harbour instance. It requires Node on PATH and a completed production build. Assign it to a Task Scheduler logon task to start Harbour automatically; cloning the repository does not register a task. The helper keeps running with the server so Task Scheduler can restart it after an unexpected exit.
+
+Code updates preserve records when the same browser profile and local address are used. Financial records remain in browser storage and are not part of the repository.
 
 ## Test
 
