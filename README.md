@@ -6,11 +6,13 @@
 
 Harbour is a privacy-first personal finance dashboard that brings monthly budgeting and asset tracking into one calm workspace. It tracks **any cryptocurrency or digital token**, USD-listed ETFs, and 24k physical gold; compares planned spending with reviewed bank transactions; and estimates how much room remains to invest after bills and reserves.
 
-![Harbour overview in the Stone look, showing total portfolio, monthly spending and room to invest](./docs/screenshots/overview-stone.png)
+![Harbour overview in the Stone look, showing total portfolio, monthly spending, room to invest, market chart, and asset allocation](./docs/screenshots/overview-stone.png)
 
 ### Make it look like you
 
 Pick one of eight ready-made looks from the palette button or **Settings**, or change the colours, backdrop, glass, corners and animations and save the result as your own style.
+
+![Harbour settings with eight ready-made looks, saved styles, and controls for colours, backdrop, glass, and corners](./docs/screenshots/looks.png)
 
 | Midnight | Paper |
 | --- | --- |
@@ -111,7 +113,7 @@ Code updates preserve records when the same browser profile and local address ar
 npm test
 ```
 
-The test suite covers portfolio valuation, gold conversion, category forecasting, refunds and transfers, CSV parsing, date ambiguity, duplicate detection, backup validation, and currency-rounding behavior. Synthetic PDF and screenshot fixtures contain no real account data.
+The test suite covers portfolio valuation, gold conversion, category forecasting, refunds and transfers, CSV parsing, date ambiguity, duplicate detection, backup validation, currency-rounding behavior, planned investments, saved styles, and text contrast in every look. Synthetic PDF and screenshot fixtures contain no real account data.
 
 ## Privacy and data handling
 
