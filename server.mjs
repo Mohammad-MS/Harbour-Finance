@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const root=path.dirname(fileURLToPath(import.meta.url));
 const production=process.argv.includes('--production');
 const vite=production?null:await (await import('vite')).createServer({root,server:{middlewareMode:true},appType:'spa'});
-const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.wasm':'application/wasm','.gz':'application/gzip'};
+const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.wasm':'application/wasm','.gz':'application/gzip','.webmanifest':'application/manifest+json'};
 const server=http.createServer(async(req,res)=>{
   try {
     if(req.url.startsWith('/api/')) { const {handleApi}=await import('./src/market-api.mjs'); return await handleApi(req,res); }

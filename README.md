@@ -99,6 +99,12 @@ npm run build
 npm start
 ```
 
+## Use it on a phone
+
+`npm run deploy` builds Harbour and publishes it to your own Cloudflare account (the tool needs Node.js 22.19 or newer). Open the link in Safari and choose **Share → Add to Home Screen** to install it with its own icon; it also opens without a connection, using the last saved prices.
+
+Every device keeps its own records in its own browser storage. Nothing syncs, and the online copy only serves the app and answers price lookups. Use **Export full backup** and **Restore backup** to move records between devices.
+
 ## Appearance and Windows startup
 
 Choose or create a look in Settings, or through the palette button in the header. Looks and saved styles are kept in the current browser and included in backups. The bundled fonts are covered by `src/fonts/OFL.txt`. The starter cryptocurrencies use locally bundled logos, and gold uses a gold-bar pictogram. Other assets keep letter placeholders.
@@ -119,7 +125,7 @@ The test suite covers portfolio valuation, gold conversion, category forecasting
 
 - Plans, holdings, and approved transactions are stored in the browser's local storage.
 - Statement extraction happens locally; original files are not retained or uploaded.
-- Only public asset identifiers are sent to market-data providers through the local proxy.
+- Only public asset identifiers are sent to market-data providers, through the local server or your own Cloudflare deployment. If that lookup fails, the device asks the crypto or gold provider directly.
 - A pending statement review exists only in memory and disappears on reload.
 - Backups are readable, unencrypted JSON and should be stored privately.
 

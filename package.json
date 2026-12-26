@@ -7,6 +7,7 @@
     "dev": "node server.mjs",
     "start": "node server.mjs --production",
     "build": "vite build",
+    "deploy": "vite build && npx wrangler@4.177.0 deploy",
     "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {

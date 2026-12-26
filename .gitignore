@@ -5,3 +5,4 @@ dist/
 .sites-runtime/
 public/ocr/
 public/fonts/
+.wrangler/
