@@ -12,7 +12,7 @@ Harbour is a privacy-first personal finance dashboard that brings monthly budget
 
 Pick one of eight ready-made looks from the palette button or **Settings**, or change the colours, backdrop, glass, corners and animations and save the result as your own style.
 
-![Harbour settings with eight ready-made looks, saved styles, and controls for colours, backdrop, glass, and corners](./docs/screenshots/looks.png)
+![Harbour settings with eight ready-made looks, saved styles, controls for colours, backdrop, glass, and corners, and the sync setup card](./docs/screenshots/looks.png)
 
 | Midnight | Paper |
 | --- | --- |
@@ -29,7 +29,7 @@ Pick one of eight ready-made looks from the palette button or **Settings**, or c
 
 Personal finance often gets split across budgeting apps, exchange dashboards, brokerage accounts, and spreadsheets. Harbour explores a simpler workflow: make a monthly plan, reconcile it against real transactions, then view the remaining investment capacity beside the assets it may fund.
 
-The app is deliberately local-first. Holdings, budgets, and approved transactions remain in browser storage. Bank statements are parsed in the browser and require a review step before any transaction changes the budget.
+The app is deliberately local-first. Holdings, budgets, and approved transactions live in browser storage, with optional encrypted sync between your own devices. Bank statements are parsed in the browser and require a review step before any transaction changes the budget.
 
 ## Highlights
 
@@ -42,6 +42,8 @@ The app is deliberately local-first. Holdings, budgets, and approved transaction
 - Planned monthly investing, tracked against recorded investment contributions and kept separate from spending
 - CSV column mapping plus local PDF and screenshot extraction with PDF.js and Tesseract.js
 - Import review, transaction correction, debit/credit classification, and duplicate detection
+- Optional sync across phone and computers, encrypted on the device and unlocked with a 4-digit PIN
+- Installable as an app on phone and desktop, and opens without a connection
 - Local JSON backup and restore, CSV export, responsive layouts, and keyboard-accessible forms
 - WebMCP tools for reading a financial summary and opening the statement-review workflow
 
@@ -49,7 +51,7 @@ The app is deliberately local-first. Holdings, budgets, and approved transaction
 
 Harbour uses vanilla JavaScript and CSS with Vite rather than a UI framework. That keeps the state model and calculations visible, makes the app easy to inspect, and keeps the production runtime small apart from the optional local OCR assets.
 
-The local Node server acts as a narrow market-data proxy. It validates symbols, rejects non-local callers, normalizes provider responses, caches public quotes briefly, and never receives balances, quantities, budgets, or statement data.
+The server side is deliberately small: a local Node server, or a Cloudflare Worker for the online copy. Both act as a narrow market-data proxy that validates symbols, rejects other callers, normalizes provider responses, and never receives balances, quantities, budgets, or statement data in readable form. With sync on, the Worker also stores one encrypted copy of the records in a Durable Object.
 
 The finance model distinguishes spending from income, refunds, transfers, and investment contributions:
 
@@ -71,13 +73,15 @@ Browser
 ├── localStorage persistence
 ├── PDF.js text extraction
 ├── Tesseract.js screenshot OCR
-└── import review and validation
-        │ public asset identifiers only
+├── import review and validation
+└── sync: compress, encrypt, merge (online copy only)
+        │ public asset identifiers, and encrypted records if sync is on
         ▼
-Local Node server (127.0.0.1)
+Local Node server (127.0.0.1)  or  Cloudflare Worker
 ├── CoinGecko crypto quotes
 ├── Gold API spot price
-└── Yahoo Finance ETF quotes and chart history
+├── Yahoo Finance ETF quotes and chart history
+└── Durable Object: encrypted sync copy and PIN lockout (Worker only)
 ```
 
 ## Run locally
@@ -99,19 +103,23 @@ npm run build
 npm start
 ```
 
-## Use it on a phone
+## Use it on your phone and other devices
 
-`npm run deploy` builds Harbour and publishes it to your own Cloudflare account (the tool needs Node.js 22.19 or newer). Open the link in Safari and choose **Share → Add to Home Screen** to install it with its own icon; it also opens without a connection, using the last saved prices.
+`npm run deploy` builds Harbour and publishes it to your own Cloudflare account (the tool needs Node.js 22.19 or newer). On iPhone, open the link in Safari and choose **Share → Add to Home Screen**. On a computer, use **Install** in Chrome or Edge. It also opens without a connection, using the last saved prices. Sync is only available in this published version, not on the local server.
 
-Every device keeps its own records in its own browser storage. Nothing syncs, and the online copy only serves the app and answers price lookups. Use **Export full backup** and **Restore backup** to move records between devices.
+Every device keeps its own records in its own browser storage. To keep devices in step, turn on **Settings → Sync your devices** with a 4-digit PIN on the device with the newest records, then enter the PIN on the others (their records are replaced). Records are compressed and encrypted on the device before upload, and merged record by record; if two devices edit the same record before syncing, the one that syncs last wins.
+
+Five wrong PINs lock new connections for 15 minutes, doubling each time up to a day. A 4-digit PIN stops strangers, not someone who can read your Cloudflare storage. One deployment holds one synced workspace.
+
+Without sync, use **Export full backup** and **Restore backup** to move records between devices.
 
 ## Appearance and Windows startup
 
-Choose or create a look in Settings, or through the palette button in the header. Looks and saved styles are kept in the current browser and included in backups. The bundled fonts are covered by `src/fonts/OFL.txt`. The starter cryptocurrencies use locally bundled logos, and gold uses a gold-bar pictogram. Other assets keep letter placeholders.
+Choose or create a look in Settings, or through the palette button in the header. Looks and saved styles are kept in the current browser, included in backups, and synced when sync is on. The bundled fonts are covered by `src/fonts/OFL.txt`. The starter cryptocurrencies use locally bundled logos, and gold uses a gold-bar pictogram. Other assets keep letter placeholders.
 
 On Windows, `scripts/start-at-login.ps1` runs the production server quietly and reuses an existing Harbour instance. It requires Node on PATH and a completed production build. Assign it to a Task Scheduler logon task to start Harbour automatically; cloning the repository does not register a task. The helper keeps running with the server so Task Scheduler can restart it after an unexpected exit.
 
-Code updates preserve records when the same browser profile and local address are used. Financial records remain in browser storage and are not part of the repository.
+Code updates preserve records when the same browser profile and local address are used. Financial records are never part of the repository.
 
 ## Test
 
@@ -119,11 +127,12 @@ Code updates preserve records when the same browser profile and local address ar
 npm test
 ```
 
-The test suite covers portfolio valuation, gold conversion, category forecasting, refunds and transfers, CSV parsing, date ambiguity, duplicate detection, backup validation, currency-rounding behavior, planned investments, saved styles, and text contrast in every look. Synthetic PDF and screenshot fixtures contain no real account data.
+The test suite covers portfolio valuation, gold conversion, category forecasting, refunds and transfers, CSV parsing, date ambiguity, duplicate detection, backup validation, currency-rounding behavior, planned investments, saved styles, text contrast in every look, online request checks, and sync merging, encryption, and PIN lockout. Synthetic PDF and screenshot fixtures contain no real account data.
 
 ## Privacy and data handling
 
 - Plans, holdings, and approved transactions are stored in the browser's local storage.
+- Sync is off until you turn it on. Records are then encrypted on the device, and your Cloudflare deployment stores only that encrypted copy. A 4-digit PIN is short, so anyone with access to that storage could crack it; protect your Cloudflare account.
 - Statement extraction happens locally; original files are not retained or uploaded.
 - Only public asset identifiers are sent to market-data providers, through the local server or your own Cloudflare deployment. If that lookup fails, the device asks the crypto or gold provider directly.
 - A pending statement review exists only in memory and disappears on reload.
@@ -142,7 +151,8 @@ The budgeting workflow was informed by the [CFPB spending and budgeting guidance
 
 ## Current limitations
 
-- The app is device-local and has no account sync.
+- Sync is for one person: one workspace per deployment, no accounts, and the latest sync wins if two devices edit the same record.
+- Sync runs only while Harbour is open.
 - OCR is English-only and statement layouts still require human review.
 - ETF feed support is limited to USD listings unless the user enters a manual converted price.
 - Holdings represent current positions rather than a full trading or tax-lot ledger.
